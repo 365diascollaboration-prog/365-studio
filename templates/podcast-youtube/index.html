@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #07071a;
+        font-family: 'Segoe UI', Arial, sans-serif;
+      }
+
+      #root {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* ── BACKGROUND ── */
+      #bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 62% 82% at 17% 50%, rgba(109,40,217,.20) 0%, transparent 60%),
+          radial-gradient(ellipse 50% 70% at 83% 50%, rgba(6,182,212,.14) 0%, transparent 60%),
+          linear-gradient(158deg, #07071a 0%, #0d0d28 55%, #07071a 100%);
+      }
+      #bg::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 1px;
+        background: linear-gradient(to right,
+          transparent 0%, rgba(109,40,217,.7) 30%,
+          rgba(6,182,212,.7) 70%, transparent 100%);
+      }
+
+      /* ── VIDEO CONTAINER ── */
+      #video-wrap {
+        position: absolute;
+        left: 656px; top: 0;
+        width: 608px; height: 1080px;
+        overflow: hidden;
+      }
+      #video-wrap::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; bottom: 0; width: 1px; z-index: 2;
+        background: linear-gradient(to bottom,
+          transparent 0%, rgba(109,40,217,.75) 30%,
+          rgba(109,40,217,.75) 70%, transparent 100%);
+      }
+      #video-wrap::after {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0; width: 1px; z-index: 2;
+        background: linear-gradient(to bottom,
+          transparent 0%, rgba(6,182,212,.75) 30%,
+          rgba(6,182,212,.75) 70%, transparent 100%);
+      }
+      #main-video {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* ── PANELS ── */
+      #left {
+        position: absolute;
+        left: 0; top: 0;
+        width: 656px; height: 1080px;
+        display: flex;
+        flex-direction: column;
+        padding: 56px 52px 56px 60px;
+      }
+      #right {
+        position: absolute;
+        left: 1264px; top: 0;
+        width: 656px; height: 1080px;
+        display: flex;
+        flex-direction: column;
+        padding: 56px 60px 56px 52px;
+      }
+
+      /* ── BADGES ── */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 8px;
+        padding: 9px 18px;
+        width: fit-content;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+      .badge-purple {
+        background: rgba(109,40,217,.14);
+        border: 1px solid rgba(109,40,217,.45);
+        color: #a78bfa;
+      }
+      .badge-red {
+        background: rgba(239,68,68,.12);
+        border: 1px solid rgba(239,68,68,.4);
+        color: #f87171;
+      }
+      .dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .dot-purple { background: #7c3aed; box-shadow: 0 0 10px rgba(124,58,237,.9); }
+      .dot-red    { background: #ef4444; }
+
+      /* ── TITLE ── */
+      #ep-title {
+        color: #f1f5f9;
+        font-size: 46px;
+        font-weight: 900;
+        line-height: 1.12;
+        margin-top: 36px;
+        letter-spacing: -.025em;
+      }
+      #ep-title .accent { color: #7c3aed; }
+      #ep-sub {
+        color: #64748b;
+        font-size: 17px;
+        line-height: 1.65;
+        margin-top: 22px;
+      }
+      .divider {
+        width: 52px; height: 3px;
+        background: linear-gradient(to right, #7c3aed, #06b6d4);
+        border-radius: 2px;
+        margin-top: 36px;
+        flex-shrink: 0;
+      }
+
+      /* ── WAVEFORM ── */
+      #waveform {
+        display: flex;
+        align-items: flex-end;
+        gap: 5px;
+        height: 64px;
+        margin-top: auto;
+      }
+      .wbar {
+        border-radius: 3px;
+        background: linear-gradient(to top, rgba(109,40,217,.6), rgba(167,139,250,.9));
+        width: 5px;
+        flex-shrink: 0;
+      }
+
+      /* ── RIGHT CARDS ── */
+      .info-card {
+        background: rgba(255,255,255,.025);
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 18px;
+        padding: 28px 32px;
+      }
+      .card-label {
+        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+      .card-value {
+        color: #f1f5f9;
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 6px;
+        letter-spacing: -.02em;
+        line-height: 1.2;
+      }
+      .card-sub {
+        color: #06b6d4;
+        font-size: 13px;
+        margin-top: 6px;
+        font-weight: 500;
+      }
+
+      /* ── QUOTE ── */
+      .quote-wrap {
+        position: relative;
+        background: linear-gradient(135deg, rgba(109,40,217,.10), rgba(6,182,212,.06));
+        border: 1px solid rgba(109,40,217,.22);
+        border-radius: 18px;
+        padding: 36px 32px 32px;
+        margin-top: 28px;
+      }
+      .quote-mark {
+        position: absolute;
+        top: -14px; left: 28px;
+        font-size: 72px;
+        line-height: 1;
+        color: #7c3aed;
+        opacity: .9;
+      }
+      .quote-text {
+        color: #cbd5e1;
+        font-size: 18px;
+        line-height: 1.65;
+        font-style: italic;
+      }
+
+      /* ── SOCIAL ── */
+      .social-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: #94a3b8;
+        font-size: 18px;
+        font-weight: 500;
+      }
+      .social-icon {
+        width: 38px; height: 38px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+      }
+      .si-yt { background: rgba(239,68,68,.13); color: #f87171; }
+      .si-gh { background: rgba(255,255,255,.07); color: #e2e8f0; }
+
+      /* ── FREE BLOCK ── */
+      #free-block { margin-top: auto; padding-top: 32px; }
+      #free-label {
+        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+      #free-number {
+        font-size: 76px;
+        font-weight: 900;
+        line-height: 1;
+        background: linear-gradient(135deg, #06b6d4, #38bdf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-top: 4px;
+        letter-spacing: -.04em;
+      }
+      #free-tag {
+        color: #475569;
+        font-size: 15px;
+        margin-top: 6px;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: .3; }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="295"
+      data-width="1920"
+      data-height="1080"
+    >
+
+      <!-- ── Background ── -->
+      <div id="bg" class="clip" data-start="0" data-duration="295" data-track-index="1"></div>
+
+      <!-- ══════════════════════════════════════════════════════
+           SOUND DESIGN — Estrategia neurológica de retención
+           Volúmenes bajos (0.2–0.4): subconscientes, no invasivos
+           Timing: puntos exactos donde el cerebro se desconecta
+      ══════════════════════════════════════════════════════ -->
+
+      <!-- 0.0s — Opener cinemático (establece el tono, engancha el subconsciente) -->
+      <audio id="sfx-descent" class="clip"
+        data-start="0" data-duration="5" data-track-index="2"
+        src="assets/sfx/descent.mp3"></audio>
+
+      <!-- 1.0s — Notify (confirma que algo empieza, dopamina) -->
+      <audio id="sfx-notify" class="clip"
+        data-start="1" data-duration="4" data-track-index="3"
+        src="assets/sfx/notify.mp3"></audio>
+
+      <!-- 5.0s — Glitch tech (refuerza la identidad visual tech/código) -->
+      <audio id="sfx-glitch" class="clip"
+        data-start="5" data-duration="3" data-track-index="4"
+        src="assets/sfx/glitch.mp3"></audio>
+
+      <!-- 8.5s — Stab musical (after animations settle, cierra el intro) -->
+      <audio id="sfx-stab1" class="clip"
+        data-start="8.5" data-duration="3" data-track-index="5"
+        src="assets/sfx/stab.mp3"></audio>
+
+      <!-- 30.0s — Snap (primer punto de abandono — los retiene) -->
+      <audio id="sfx-snap1" class="clip"
+        data-start="30" data-duration="3" data-track-index="6"
+        src="assets/sfx/snap.mp3"></audio>
+
+      <!-- 60.0s — Ping notificación (marca 1 min, reorienta atención) -->
+      <audio id="sfx-ping1" class="clip"
+        data-start="60" data-duration="3" data-track-index="7"
+        src="assets/sfx/ping.mp3"></audio>
+
+      <!-- 90.0s — Whoosh suave (transición sutil, mantiene ritmo) -->
+      <audio id="sfx-swoosh1" class="clip"
+        data-start="90" data-duration="3" data-track-index="8"
+        src="assets/sfx/swoosh2.mp3"></audio>
+
+      <!-- 120.0s — Boom (punto medio — boom físico/visceral, máximo impacto) -->
+      <audio id="sfx-boom1" class="clip"
+        data-start="120" data-duration="4" data-track-index="9"
+        src="assets/sfx/boom.mp3"></audio>
+
+      <!-- 150.0s — Nexawave sci-fi (refuerza el aesthetic del proyecto) -->
+      <audio id="sfx-nexawave" class="clip"
+        data-start="150" data-duration="4" data-track-index="10"
+        src="assets/sfx/nexawave.mp3"></audio>
+
+      <!-- 180.0s — Snap (3 min — segundo punto crítico de abandono) -->
+      <audio id="sfx-snap2" class="clip"
+        data-start="180" data-duration="3" data-track-index="11"
+        src="assets/sfx/snap.mp3"></audio>
+
+      <!-- 210.0s — Ding (sutil, ancla la atención antes del tramo final) -->
+      <audio id="sfx-ding1" class="clip"
+        data-start="210" data-duration="3" data-track-index="12"
+        src="assets/sfx/ding.mp3"></audio>
+
+      <!-- 240.0s — Choir (lift emocional — recompensa al que llegó aquí) -->
+      <audio id="sfx-choir" class="clip"
+        data-start="240" data-duration="5" data-track-index="13"
+        src="assets/sfx/choir.mp3"></audio>
+
+      <!-- 265.0s — Boom (clímax del tramo final) -->
+      <audio id="sfx-boom2" class="clip"
+        data-start="265" data-duration="4" data-track-index="14"
+        src="assets/sfx/boom.mp3"></audio>
+
+      <!-- 288.0s — Swoosh out (cierre cinematográfico) -->
+      <audio id="sfx-swoosh2" class="clip"
+        data-start="288" data-duration="5" data-track-index="15"
+        src="assets/sfx/swoosh2.mp3"></audio>
+
+      <!-- Whoosh original del intro -->
+      <audio id="sfx-whoosh" class="clip"
+        data-start="0" data-duration="5" data-track-index="16"
+        src="assets/sfx/whoosh.mp3"></audio>
+
+      <!-- ── Video (center portrait → fills 608x1080) ── -->
+      <div id="video-wrap">
+        <video id="main-video" class="clip"
+          data-start="0" data-duration="295" data-track-index="17"
+          data-has-audio="true"
+          src="../my_video mp4/Recuperé TODO lo que perdí y construí mi propia herramienta GRATIS_1080p_caption.mp4"
+          playsinline></video>
+      </div>
+
+      <!-- ── Left panel ── -->
+      <div id="left" class="clip" data-start="0" data-duration="295" data-track-index="18">
+
+        <div id="badge-brand" class="badge badge-purple">
+          <div class="dot dot-purple"></div>
+          365 Dias Collaboration
+        </div>
+
+        <div id="badge-ep" class="badge badge-red" style="margin-top:16px;">
+          <div class="dot dot-red" style="animation:blink 1.5s ease-in-out infinite;"></div>
+          Episodio 01
+        </div>
+
+        <h1 id="ep-title">
+          Recuperé<br>
+          <span class="accent">TODO</span><br>
+          lo que perdí
+        </h1>
+
+        <p id="ep-sub">
+          Construí mi propia herramienta de<br>
+          recuperación de archivos — gratis,<br>
+          sin límites, código abierto.
+        </p>
+
+        <div id="divider-l" class="divider"></div>
+
+        <div id="waveform"><!-- bars → JS --></div>
+
+      </div>
+
+      <!-- ── Right panel ── -->
+      <div id="right" class="clip" data-start="0" data-duration="295" data-track-index="19">
+
+        <div id="card-repo" class="info-card">
+          <div class="card-label">Repositorio GitHub</div>
+          <div class="card-value">Código Abierto</div>
+          <div class="card-sub">github.com/365diascollaboration-prog</div>
+        </div>
+
+        <div id="quote" class="quote-wrap">
+          <span class="quote-mark">"</span>
+          <p class="quote-text">
+            Las herramientas gratuitas devolvían basura
+            y las buenas cobraban $89.
+            Entonces construí las mías.
+          </p>
+        </div>
+
+        <div id="social-yt" class="social-row" style="margin-top:40px;">
+          <div class="social-icon si-yt">▶</div>
+          <span>@365diascollaboration</span>
+        </div>
+
+        <div id="social-gh" class="social-row" style="margin-top:18px;">
+          <div class="social-icon si-gh">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+          </div>
+          <span>365diascollaboration-prog</span>
+        </div>
+
+        <div id="free-block">
+          <div id="free-label">Herramienta gratuita</div>
+          <div id="free-number">FREE</div>
+          <div id="free-tag">Sin límites &nbsp;·&nbsp; Código abierto &nbsp;·&nbsp; Python puro</div>
+        </div>
+
+      </div>
+
+    </div><!-- #root -->
+
+    <script>
+      /* ── Seeded PRNG (mulberry32) — determinístico ── */
+      function mulberry32(seed) {
+        return function() {
+          seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+          var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(42);
+
+      /* ── Waveform bars ── */
+      const waveform = document.getElementById('waveform');
+      const BAR_COUNT = 48;
+      const TOTAL_DUR = 295;
+      const wbars = [];
+
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const b = document.createElement('div');
+        b.className = 'wbar';
+        const baseH = 10 + rand() * 8;
+        b.style.height = Math.round(baseH) + 'px';
+        waveform.appendChild(b);
+        const cycleDur = 0.65 + rand() * 0.7;
+        const peakH   = 20  + rand() * 44;
+        wbars.push({ el: b, baseH, peakH, cycleDur });
+      }
+
+      /* ── Volúmenes sutiles para los SFX (subconscientes, no invasivos) ── */
+      const sfxVolumes = {
+        'sfx-descent':  0.35,
+        'sfx-whoosh':   0.25,
+        'sfx-notify':   0.30,
+        'sfx-glitch':   0.20,
+        'sfx-stab1':    0.28,
+        'sfx-snap1':    0.32,
+        'sfx-ping1':    0.28,
+        'sfx-swoosh1':  0.22,
+        'sfx-boom1':    0.30,
+        'sfx-nexawave': 0.22,
+        'sfx-snap2':    0.32,
+        'sfx-ding1':    0.28,
+        'sfx-choir':    0.30,
+        'sfx-boom2':    0.32,
+        'sfx-swoosh2':  0.22,
+      };
+      Object.entries(sfxVolumes).forEach(([id, vol]) => {
+        const el = document.getElementById(id);
+        if (el) el.volume = vol;
+      });
+
+      /* ── GSAP Timeline ── */
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* Estado inicial — paneles ocultos */
+      gsap.set('#left, #right, #video-wrap', { opacity: 0 });
+
+      /* 0.0 — background */
+      tl.to('#bg', { opacity: 1, duration: 0.8 }, 0);
+
+      /* 0.25 — video */
+      tl.to('#video-wrap', { opacity: 1, duration: 0.7 }, 0.25);
+
+      /* 0.35 — panels slide in */
+      tl.fromTo('#left',
+        { opacity: 0, x: -72 },
+        { opacity: 1, x: 0, duration: 0.85, ease: 'power3.out' }, 0.35);
+      tl.fromTo('#right',
+        { opacity: 0, x: 72 },
+        { opacity: 1, x: 0, duration: 0.85, ease: 'power3.out' }, 0.35);
+
+      /* Left panel — staggered content */
+      tl.from('#badge-brand', { opacity: 0, y: -16, duration: 0.45, ease: 'back.out(1.7)' }, 0.85);
+      tl.from('#badge-ep',    { opacity: 0, y: -12, duration: 0.40, ease: 'back.out(1.5)' }, 1.0);
+      tl.from('#ep-title',    { opacity: 0, y: 28,  duration: 0.55, ease: 'power2.out'    }, 1.15);
+      tl.from('#ep-sub',      { opacity: 0, y: 18,  duration: 0.45 },                       1.55);
+      tl.fromTo('#divider-l',
+        { scaleX: 0, transformOrigin: 'left' },
+        { scaleX: 1, duration: 0.55, ease: 'power2.out' }, 1.75);
+
+      /* Right panel — staggered content */
+      tl.from('#card-repo',  { opacity: 0, y: 28, duration: 0.5, ease: 'power2.out'    }, 0.90);
+      tl.from('#quote',      { opacity: 0, y: 24, duration: 0.5, ease: 'power2.out'    }, 1.15);
+      tl.from('#social-yt',  { opacity: 0, x: 18, duration: 0.4 },                       1.50);
+      tl.from('#social-gh',  { opacity: 0, x: 18, duration: 0.4 },                       1.65);
+      tl.from('#free-block', { opacity: 0, scale: 0.88, duration: 0.5, ease: 'back.out(1.5)' }, 1.85);
+
+      /* ══ ANIMACIONES CONTINUAS — paneles vivos todo el video ══ */
+
+      const animStart = 2.2;
+
+      /* Card GitHub: flota suave arriba/abajo (6px, 5s ciclo) */
+      const cardFloatCycles = Math.floor((TOTAL_DUR - animStart) / 10) - 1;
+      tl.to('#card-repo', {
+        y: -6, duration: 5,
+        ease: 'sine.inOut',
+        repeat: cardFloatCycles,
+        yoyo: true,
+        overwrite: 'auto'
+      }, animStart);
+
+      /* Quote: respira (scale 1→1.012, 7s ciclo) — muy sutil */
+      const quoteCycles = Math.floor((TOTAL_DUR - animStart) / 14) - 1;
+      tl.to('#quote', {
+        scale: 1.012, duration: 7,
+        ease: 'sine.inOut',
+        repeat: quoteCycles,
+        yoyo: true,
+        transformOrigin: 'center center'
+      }, animStart + 1.2);
+
+      /* FREE number: pulso de escala (1→1.04, 3s ciclo) */
+      const freeCycles = Math.floor((TOTAL_DUR - animStart) / 6) - 1;
+      tl.to('#free-number', {
+        scale: 1.04, duration: 3,
+        ease: 'power1.inOut',
+        repeat: freeCycles,
+        yoyo: true,
+        transformOrigin: 'left center'
+      }, animStart + 0.5);
+
+      /* Divider: pulso de opacidad (1→0.4, 4s ciclo) */
+      const divCycles = Math.floor((TOTAL_DUR - animStart) / 8) - 1;
+      tl.to('#divider-l', {
+        opacity: 0.4, duration: 4,
+        ease: 'sine.inOut',
+        repeat: divCycles,
+        yoyo: true
+      }, animStart + 2);
+
+      /* Title accent: shimmer de color (purple→cyan, 8s ciclo) */
+      const accentCycles = Math.floor((TOTAL_DUR - animStart) / 16) - 1;
+      tl.to('#ep-title .accent', {
+        color: '#06b6d4', duration: 8,
+        ease: 'sine.inOut',
+        repeat: accentCycles,
+        yoyo: true
+      }, animStart + 3);
+
+      /* Social YT icon: pulso de opacidad sutil */
+      const ytCycles = Math.floor((TOTAL_DUR - animStart) / 6) - 1;
+      tl.to('#social-yt .social-icon', {
+        opacity: 0.6, duration: 3,
+        ease: 'sine.inOut',
+        repeat: ytCycles,
+        yoyo: true
+      }, animStart + 4);
+
+      /* Card GitHub: glow en el borde (boxShadow pulse) */
+      const glowCycles = Math.floor((TOTAL_DUR - animStart) / 12) - 1;
+      tl.to('#card-repo', {
+        boxShadow: '0 0 24px rgba(109,40,217,.35)',
+        duration: 6,
+        ease: 'sine.inOut',
+        repeat: glowCycles,
+        yoyo: true
+      }, animStart);
+
+      /* Quote border glow (cyan) */
+      const quoteGlowCycles = Math.floor((TOTAL_DUR - animStart) / 18) - 1;
+      tl.to('#quote', {
+        boxShadow: '0 0 20px rgba(6,182,212,.2)',
+        duration: 9,
+        ease: 'sine.inOut',
+        repeat: quoteGlowCycles,
+        yoyo: true
+      }, animStart + 4);
+
+      /* ── Waveform bars ── */
+      wbars.forEach(({ el, baseH, peakH, cycleDur }, i) => {
+        const delay   = 2.0 + i * 0.038;
+        const repeats = Math.floor(TOTAL_DUR / (cycleDur * 2)) - 1;
+        tl.to(el, {
+          height: peakH + 'px',
+          duration: cycleDur,
+          ease: 'power1.inOut',
+          repeat: repeats,
+          yoyo: true
+        }, delay);
+      });
+
+      /* Logo dot pulse */
+      const dotCycle = 2.8;
+      const dotRepeats = Math.floor(TOTAL_DUR / dotCycle) - 1;
+      tl.to('.dot-purple', {
+        boxShadow: '0 0 18px rgba(124,58,237,1)',
+        duration: dotCycle / 2,
+        repeat: dotRepeats,
+        yoyo: true,
+        ease: 'power1.inOut'
+      }, 1.5);
+
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
