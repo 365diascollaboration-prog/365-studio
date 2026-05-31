@@ -1,4 +1,4 @@
-# 🎬 Nanoboy Engine
+# 🎬 365 Studio
 
 **Estudio de producción de video con IA para creadores latinos.**
 
@@ -38,7 +38,7 @@ Todo documentado en español, para creadores que no tienen $89 para gastar en he
 ## 📁 Estructura del repo
 
 ```
-nanoboy-engine/
+365-studio/
 ├── templates/
 │   └── podcast-youtube/        ← plantilla principal lista para usar
 │       ├── index.html           ← composición 1920x1080, 3 columnas
@@ -64,8 +64,8 @@ nanoboy-engine/
 
 ```bash
 # 1. Clonar el repo
-git clone https://github.com/365diascollaboration-prog/nanoboy-engine
-cd nanoboy-engine/templates/podcast-youtube
+git clone https://github.com/365diascollaboration-prog/365-studio
+cd 365-studio/templates/podcast-youtube
 
 # 2. Instalar HyperFrames
 npm install
