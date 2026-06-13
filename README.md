@@ -254,3 +254,7 @@ Con estos archivos, el agente llega al contexto completo sin explicaciones.
 ## 📄 Licencia
 
 MIT — Úsalo, modifícalo, compártelo. Solo dale crédito al proyecto.
+
+## Compatibilidad
+
+Probado en Windows 10 y Windows 11 con Node.js 22+.
