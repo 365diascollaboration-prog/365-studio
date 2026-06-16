@@ -244,7 +244,7 @@ Con estos archivos, el agente llega al contexto completo sin explicaciones.
 ## 🌎 Creado por
 
 **365 Dias Collaboration**
-- YouTube: [@365diascollaboration](https://youtube.com/@365diascollaboration)
+- YouTube: [@365collaboration](https://www.youtube.com/@365collaboration)
 - GitHub: [365diascollaboration-prog](https://github.com/365diascollaboration-prog)
 
 **Producido con:** Claude Code (Anthropic) + Antigraviti
